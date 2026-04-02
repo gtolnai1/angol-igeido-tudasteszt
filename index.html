@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Angol Igeidő Teszt (A2 - B2)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f3f4f6; }
+        .correct-bg { background-color: #d1fae5 !important; border-color: #10b981 !important; }
+        .incorrect-bg { background-color: #fee2e2 !important; border-color: #ef4444 !important; }
+        .missed-bg { background-color: #fef3c7 !important; border-color: #f59e0b !important; }
+        .option-label { transition: all 0.2s ease-in-out; }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <div class="max-w-4xl mx-auto p-4 md:p-8">
+        
+        <!-- Fejléc -->
+        <header class="bg-blue-600 text-white rounded-xl p-6 md:p-10 mb-8 shadow-lg text-center">
+            <h1 class="text-3xl md:text-4xl font-bold mb-4">Angol Igeidő Mesterteszt</h1>
+            <p class="text-lg md:text-xl opacity-90">50 kérdés, valós szituációk, mind a 12 igeidő. Fejlődj A2-től B2 szintig!</p>
+            <div class="mt-6 flex justify-center gap-4 text-sm font-medium">
+                <span class="bg-blue-800 px-3 py-1 rounded-full">A2: 15 kérdés</span>
+                <span class="bg-blue-800 px-3 py-1 rounded-full">B1: 20 kérdés</span>
+                <span class="bg-blue-800 px-3 py-1 rounded-full">B2: 15 kérdés</span>
+            </div>
+        </header>
+
+        <!-- Teszt Konténer -->
+        <main id="quiz-container" class="space-y-6">
+            <!-- Ide generálódnak a kérdések JavaScriptből -->
+        </main>
+
+        <!-- Beküldés Gomb -->
+        <div class="mt-10 text-center">
+            <button id="submit-btn" onclick="submitQuiz()" class="bg-blue-600 hover:bg-blue-700 text-white text-xl font-bold py-4 px-10 rounded-full shadow-lg transform transition hover:scale-105">
+                Válaszok beküldése és Kiértékelés
+            </button>
+        </div>
+
+        <!-- Eredmények (Alapértelmezetten rejtett) -->
+        <section id="results-section" class="hidden mt-12 bg-white rounded-xl shadow-xl p-6 md:p-10">
+            <h2 class="text-3xl font-bold text-center mb-8 text-gray-800">Eredményeid</h2>
+            
+            <!-- Összesített -->
+            <div class="text-center mb-10">
+                <div class="inline-block relative">
+                    <svg class="w-40 h-40 transform -rotate-90">
+                        <circle cx="80" cy="80" r="70" stroke="currentColor" stroke-width="12" fill="transparent" class="text-gray-200" />
+                        <circle id="total-progress" cx="80" cy="80" r="70" stroke="currentColor" stroke-width="12" fill="transparent" stroke-dasharray="440" stroke-dashoffset="440" class="text-blue-600 transition-all duration-1000 ease-out" />
+                    </svg>
+                    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-3xl font-bold text-blue-600">
+                        <span id="total-score-text">0</span>%
+                    </div>
+                </div>
+                <p id="total-score-details" class="text-gray-500 mt-2 font-medium"></p>
+            </div>
+
+            <!-- Szintenkénti statisztika -->
+            <div class="grid md:grid-cols-3 gap-6 mb-10">
+                <div class="bg-blue-50 p-5 rounded-lg border border-blue-100">
+                    <h3 class="font-bold text-blue-800 mb-2">A2 Szint (Kezdő-Középhaladó)</h3>
+                    <div class="w-full bg-gray-200 rounded-full h-3 mb-2">
+                        <div id="a2-bar" class="bg-blue-500 h-3 rounded-full" style="width: 0%"></div>
+                    </div>
+                    <p id="a2-text" class="text-sm font-semibold text-right">0%</p>
+                </div>
+                <div class="bg-purple-50 p-5 rounded-lg border border-purple-100">
+                    <h3 class="font-bold text-purple-800 mb-2">B1 Szint (Középhaladó)</h3>
+                    <div class="w-full bg-gray-200 rounded-full h-3 mb-2">
+                        <div id="b1-bar" class="bg-purple-500 h-3 rounded-full" style="width: 0%"></div>
+                    </div>
+                    <p id="b1-text" class="text-sm font-semibold text-right">0%</p>
+                </div>
+                <div class="bg-indigo-50 p-5 rounded-lg border border-indigo-100">
+                    <h3 class="font-bold text-indigo-800 mb-2">B2 Szint (Közép-Haladó)</h3>
+                    <div class="w-full bg-gray-200 rounded-full h-3 mb-2">
+                        <div id="b2-bar" class="bg-indigo-500 h-3 rounded-full" style="width: 0%"></div>
+                    </div>
+                    <p id="b2-text" class="text-sm font-semibold text-right">0%</p>
+                </div>
+            </div>
+
+            <!-- Igeidőnkénti statisztika és Javaslatok -->
+            <div>
+                <h3 class="text-xl font-bold mb-4 border-b pb-2">Teljesítmény igeidőnként & Javaslatok</h3>
+                <div id="tense-stats" class="grid md:grid-cols-2 gap-4">
+                    <!-- Dinamikusan generálva -->
+                </div>
+            </div>
+
+            <div class="mt-10 text-center">
+                <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="text-blue-600 font-bold hover:underline">
+                    &uarr; Vissza a kérdésekhez és magyarázatokhoz
+                </button>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        const questionsData = [
+            // --- A2 Szint (15 kérdés) ---
+            { id: 1, level: 'A2', tense: 'Present Simple', text: "I usually _____ to work by bus, but today I am walking.", options: ["go", "going", "goes"], correctIndex: 0, explanation: "Szokásos cselekvés, melyet a 'usually' is jelez. Jelen egyszerű (Present Simple) igeidőt használunk." },
+            { id: 2, level: 'A2', tense: 'Present Simple', text: "_____ you drink coffee every morning?", options: ["Does", "Do", "Are"], correctIndex: 1, explanation: "Jelen egyszerű igeidő eldöntendő kérdése (do/does). A 'you' személyes névmáshoz a 'do' segédige tartozik." },
+            { id: 3, level: 'A2', tense: 'Present Simple', text: "She _____ a teacher; she works at the local school.", options: ["is", "be", "does"], correctIndex: 0, explanation: "A létige jelen időben, egyes szám harmadik személyben 'is'." },
+            { id: 4, level: 'A2', tense: 'Present Continuous', text: "Shh! The baby _____ right now.", options: ["sleep", "sleeps", "is sleeping"], correctIndex: 2, explanation: "Éppen a beszéd pillanatában zajló cselekvés ('right now'). Jelen folyamatos (am/is/are + ing)." },
+            { id: 5, level: 'A2', tense: 'Present Continuous', text: "We _____ for our English exam at the moment.", options: ["are studying", "study", "studying"], correctIndex: 0, explanation: "Az 'at the moment' (jelenleg) kifejezés jelen folyamatos igeidőt von maga után." },
+            { id: 6, level: 'A2', tense: 'Present Continuous', text: "Look! The bus _____. We need to run!", options: ["come", "is coming", "comes"], correctIndex: 1, explanation: "A 'Look!' felhívja a figyelmet egy éppen most történő eseményre." },
+            { id: 7, level: 'A2', tense: 'Past Simple', text: "I _____ my best friend ten years ago.", options: ["meet", "met", "have met"], correctIndex: 1, explanation: "Konkrét, lezárt múltbeli időpont ('ten years ago') miatt Past Simple-t használunk (rendhagyó ige 2. alakja)." },
+            { id: 8, level: 'A2', tense: 'Past Simple', text: "They _____ to Paris last summer.", options: ["traveled", "travel", "were traveling"], correctIndex: 0, explanation: "A 'last summer' (tavaly nyáron) egy teljesen lezárt múltbeli időszak." },
+            { id: 9, level: 'A2', tense: 'Past Simple', text: "_____ you watch the football match on TV yesterday?", options: ["Do", "Did", "Were"], correctIndex: 1, explanation: "Múlt egyszerű igeidő kérdőszava minden számban és személyben a 'did'." },
+            { id: 10, level: 'A2', tense: 'Past Continuous', text: "I _____ dinner when the phone rang.", options: ["cooked", "was cooking", "am cooking"], correctIndex: 1, explanation: "Egy folyamatban lévő múltbeli cselekvést ('was cooking') szakított meg egy rövidebb cselekvés ('rang')." },
+            { id: 11, level: 'A2', tense: 'Past Continuous', text: "What _____ at 8 PM last night?", options: ["did you do", "were you doing", "do you do"], correctIndex: 1, explanation: "Egy konkrét múltbeli időpontban ('8 PM last night') éppen folyamatban lévő cselekvésre kérdezünk." },
+            { id: 12, level: 'A2', tense: 'Future Simple', text: "I think it _____ rain tomorrow.", options: ["will", "is going", "shall"], correctIndex: 0, explanation: "Saját vélemény, jóslat a jövőre vonatkozóan ('I think'), amire a 'will'-t használjuk." },
+            { id: 13, level: 'A2', tense: 'Future Simple', text: "Don't worry, I _____ help you with your bags.", options: ["am helping", "help", "will help"], correctIndex: 2, explanation: "Hirtelen jött elhatározás, felajánlás a beszéd pillanatában." },
+            { id: 14, level: 'A2', tense: 'Present Perfect', text: "I _____ to London three times in my life.", options: ["was", "have been", "am"], correctIndex: 1, explanation: "Élettapasztalatot fejez ki. Nem az a lényeg mikor, hanem hogy eddigi életem során megtörtént-e (have/has + 3. alak)." },
+            { id: 15, level: 'A2', tense: 'Present Perfect', text: "She _____ her homework yet.", options: ["didn't finish", "hasn't finished", "isn't finishing"], correctIndex: 1, explanation: "A 'yet' (még) tagadó és kérdő mondatokban Present Perfect-et von maga után." },
+
+            // --- B1 Szint (20 kérdés) ---
+            { id: 16, level: 'B1', tense: 'Present Simple', text: "The train _____ at 6:30 tomorrow morning.", options: ["is leaving", "leaves", "will leave"], correctIndex: 1, explanation: "Menetrend szerinti, rögzített jövőbeli eseményekre (vonat indulása) Present Simple-t használunk." },
+            { id: 17, level: 'B1', tense: 'Present Simple', text: "Water _____ at 100 degrees Celsius.", options: ["boils", "is boiling", "boiled"], correctIndex: 0, explanation: "Általános igazság, megváltoztathatatlan tény (fizikai törvényszerűség)." },
+            { id: 18, level: 'B1', tense: 'Present Continuous', text: "Next weekend, we _____ my grandparents in the countryside.", options: ["visit", "will visit", "are visiting"], correctIndex: 2, explanation: "Előre eltervezett, lefixált jövőbeli esemény (személyes terv), erre a Present Continuous a legalkalmasabb." },
+            { id: 19, level: 'B1', tense: 'Past Simple', text: "Shakespeare _____ Romeo and Juliet.", options: ["wrote", "has written", "was writing"], correctIndex: 0, explanation: "A szerző már nem él, a cselekvés véglegesen lezárult a múltban, nincs kapcsolata a jelennel." },
+            { id: 20, level: 'B1', tense: 'Past Simple', text: "When I was a child, I _____ to be an astronaut.", options: ["have wanted", "wanted", "was wanting"], correctIndex: 1, explanation: "Múltbeli állapot vagy vágy. A 'want' igét amúgy sem használjuk folyamatos igeidőkben." },
+            { id: 21, level: 'B1', tense: 'Past Continuous', text: "While we _____ TV, the lights went out.", options: ["watched", "were watching", "have watched"], correctIndex: 1, explanation: "A 'while' (mialatt) kötőszó után többnyire múlt folyamatos (Past Continuous) következik." },
+            { id: 22, level: 'B1', tense: 'Past Continuous', text: "He _____ constantly _____ his keys. It was so annoying!", options: ["was / losing", "did / lose", "has / lost"], correctIndex: 0, explanation: "Múltbeli ismétlődő, irritáló/idegesítő szokás kifejezése a 'constantly' vagy 'always' szóval Past Continuous-ban." },
+            { id: 23, level: 'B1', tense: 'Future Simple', text: "I promise I _____ tell anyone your secret.", options: ["am not going to", "won't", "don't"], correctIndex: 1, explanation: "Ígéretek, megesküvések kifejezésére a 'will' (tagadva 'will not' = 'won't') használatos." },
+            { id: 24, level: 'B1', tense: 'Future Simple', text: "By the way, the phone is ringing. - I _____ get it!", options: ["am getting", "get", "will get"], correctIndex: 2, explanation: "A beszéd pillanatában hozott spontán döntés, azonnali reakció." },
+            { id: 25, level: 'B1', tense: 'Present Perfect', text: "We _____ each other since we were kids.", options: ["have known", "knew", "are knowing"], correctIndex: 0, explanation: "A múltban kezdődött és a jelenben is tartó állapot ('since' = óta). A 'know' nem tehető folyamatosba." },
+            { id: 26, level: 'B1', tense: 'Present Perfect', text: "_____ you ever _____ sushi?", options: ["Did / eat", "Have / eaten", "Do / eat"], correctIndex: 1, explanation: "Élettapasztalatra kérdezünk rá ('ever' = valaha). A kérdés az, hogy eddigi életed során megtörtént-e." },
+            { id: 27, level: 'B1', tense: 'Present Perfect Continuous', text: "I _____ for you for over an hour! Where have you been?", options: ["am waiting", "have been waiting", "waited"], correctIndex: 1, explanation: "A cselekvés a múltban kezdődött, folyamatosan tartott és most is tart ('for over an hour'). Hangsúly a folyamatosságon van." },
+            { id: 28, level: 'B1', tense: 'Present Perfect Continuous', text: "She is out of breath because she _____.", options: ["has been running", "ran", "runs"], correctIndex: 0, explanation: "A múltbeli, nemrég abbahagyott folyamatos cselekvésnek ('running') látható eredménye, hatása van a jelenben ('out of breath')." },
+            { id: 29, level: 'B1', tense: 'Present Perfect Continuous', text: "How long _____ English? Your pronunciation is great!", options: ["do you learn", "have you been learning", "are you learning"], correctIndex: 1, explanation: "Arra kérdezünk, hogy egy a múltban kezdődött cselekvés mióta tart ('How long... ?')." },
+            { id: 30, level: 'B1', tense: 'Past Perfect', text: "By the time we arrived at the cinema, the movie _____.", options: ["started", "had started", "has started"], correctIndex: 1, explanation: "Két múltbeli cselekvés közül a korábban történtet ('film elkezdődött') Past Perfect-be, a későbbít ('megérkeztünk') Past Simple-be tesszük." },
+            { id: 31, level: 'B1', tense: 'Past Perfect', text: "I couldn't buy the shoes because I _____ my wallet at home.", options: ["left", "have left", "had left"], correctIndex: 2, explanation: "A pénztárca otthon hagyása megelőzte a vásárlás meghiúsulását (múlt előtti múlt)." },
+            { id: 32, level: 'B1', tense: 'Past Perfect', text: "She told me she _____ him before, but she couldn't remember his name.", options: ["had met", "met", "was meeting"], correctIndex: 0, explanation: "A találkozás ('had met') még azelőtt történt, hogy ezt a múltban elmondta volna ('told me')." },
+            { id: 33, level: 'B1', tense: 'Future Continuous', text: "This time next week, I _____ on a beach in Spain.", options: ["will lie", "am lying", "will be lying"], correctIndex: 2, explanation: "A jövő egy adott pillanatában ('this time next week') éppen folyamatban lévő cselekvés." },
+            { id: 34, level: 'B1', tense: 'Future Continuous', text: "Don't call me at 8 PM. I _____ dinner with my family.", options: ["will have", "will be having", "have"], correctIndex: 1, explanation: "Egy adott jövőbeli időpontban ('at 8 PM') éppen folyamatban lévő, tartós cselekvés." },
+            { id: 35, level: 'B1', tense: 'Future Continuous', text: "I _____ the manager tomorrow morning, so I can ask him about your promotion.", options: ["will be seeing", "will see", "am seeing"], correctIndex: 0, explanation: "A jövőben megszokásból, normál menetből bekövetkező esemény ('úgyis találkozom vele, ez a rutin')." },
+
+            // --- B2 Szint (15 kérdés) ---
+            { id: 36, level: 'B2', tense: 'Present Perfect Continuous', text: "The streets are wet. _____ it _____?", options: ["Has / been raining", "Was / raining", "Is / raining"], correctIndex: 0, explanation: "Frissen befejeződött, tartós cselekvés, amelynek egyértelmű nyoma van a jelenben (vizes az utca)." },
+            { id: 37, level: 'B2', tense: 'Past Perfect', text: "If I _____ you were coming, I would have baked a cake.", options: ["knew", "had known", "have known"], correctIndex: 1, explanation: "Harmadik típusú feltételes mód (Third Conditional) 'if' tagmondatában mindig Past Perfect áll." },
+            { id: 38, level: 'B2', tense: 'Past Perfect Continuous', text: "They _____ for two hours when the train finally arrived.", options: ["had been waiting", "have been waiting", "were waiting"], correctIndex: 0, explanation: "Egy múltbeli eseményt ('arrived') megelőzően mennyi ideje tartott folyamatosan egy cselekvés." },
+            { id: 39, level: 'B2', tense: 'Past Perfect Continuous', text: "She was extremely tired because she _____ all day.", options: ["had worked", "has been working", "had been working"], correctIndex: 2, explanation: "Egy múltbeli állapotot ('was tired') magyaráz egy azt megelőző, hosszan tartó, fárasztó folyamat." },
+            { id: 40, level: 'B2', tense: 'Past Perfect Continuous', text: "How long _____ there before you got promoted?", options: ["have you been working", "had you been working", "were you working"], correctIndex: 1, explanation: "Arra kérdezünk rá, hogy a múltbeli előléptetést megelőzően mennyi ideig tartott a munkafolyamat." },
+            { id: 41, level: 'B2', tense: 'Past Perfect Continuous', text: "The ground was covered in snow as it _____ heavily all night.", options: ["had been snowing", "was snowing", "had snowed"], correctIndex: 0, explanation: "A folyamat hosszan tartott a múltban egy bizonyos időpontig, és látható eredménye maradt a múltban." },
+            { id: 42, level: 'B2', tense: 'Future Continuous', text: "Will you _____ your car tomorrow evening? I need to borrow one.", options: ["be using", "use", "have used"], correctIndex: 0, explanation: "Érdeklődés valakinek a jövőbeli terveiről, gyakran egy udvarias kérés bevezetőjeként használjuk (Future Continuous)." },
+            { id: 43, level: 'B2', tense: 'Future Perfect', text: "By the time you wake up, I _____ breakfast.", options: ["will have made", "will make", "will be making"], correctIndex: 0, explanation: "A jövő egy adott pontjára ('by the time you wake up') már befejezett lesz a cselekvés." },
+            { id: 44, level: 'B2', tense: 'Future Perfect', text: "We _____ the project by Friday.", options: ["will finish", "will have finished", "are going to finish"], correctIndex: 1, explanation: "Határidőre ('by Friday') befejezett cselekvés kifejezése." },
+            { id: 45, level: 'B2', tense: 'Future Perfect', text: "I suppose she _____ the news by now.", options: ["will have heard", "will hear", "is hearing"], correctIndex: 0, explanation: "Következtetés, logikai feltételezés egy olyan eseményre, aminek mostanra már be kellett következnie ('by now')." },
+            { id: 46, level: 'B2', tense: 'Future Perfect', text: "By 2030, humans _____ a base on the moon.", options: ["will build", "will have built", "are building"], correctIndex: 1, explanation: "Egy konkrét jövőbeli időpontig ('By 2030') megvalósuló, befejezett cselekvés." },
+            { id: 47, level: 'B2', tense: 'Future Perfect Continuous', text: "By next month, I _____ English for exactly five years.", options: ["will have been studying", "will study", "will have studied"], correctIndex: 0, explanation: "Azt fejezi ki, hogy a jövő egy adott pillanatában mióta fog tartani egy múltban elkezdett folyamat." },
+            { id: 48, level: 'B2', tense: 'Future Perfect Continuous', text: "When he retires next year, he _____ in this company for forty years.", options: ["will have been working", "will be working", "has been working"], correctIndex: 0, explanation: "A jövő egy bizonyos pontjáig folyamatosan tartó időtartam hangsúlyozása." },
+            { id: 49, level: 'B2', tense: 'Future Perfect Continuous', text: "By the time the marathon ends, they _____ for over 4 hours.", options: ["will have been running", "are going to run", "have been running"], correctIndex: 0, explanation: "A folyamat hosszát ('for over 4 hours') emeli ki egy jövőbeli esemény bekövetkeztekor." },
+            { id: 50, level: 'B2', tense: 'Future Perfect Continuous', text: "She will be exhausted when she gets home because she _____ all day.", options: ["will have been travelling", "will travel", "will have travelled"], correctIndex: 0, explanation: "A jövőbeli fáradtság ('will be exhausted') okát magyarázza egy addig tartó folyamatos cselekvés." }
+        ];
+
+        let userAnswers = new Array(questionsData.length).fill(null);
+        let submitted = false;
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = '';
+
+            questionsData.forEach((q, index) => {
+                // Determine level color
+                let levelColor = q.level === 'A2' ? 'text-blue-600 bg-blue-100' : 
+                                 q.level === 'B1' ? 'text-purple-600 bg-purple-100' : 
+                                 'text-indigo-600 bg-indigo-100';
+
+                const questionHTML = `
+                    <div id="question-card-${index}" class="bg-white rounded-xl shadow-sm border border-gray-200 p-5 md:p-7 transition-all duration-300">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="font-bold text-gray-500 text-sm tracking-wider">KÉRDÉS ${index + 1}/50</span>
+                            <span class="px-3 py-1 rounded-full text-xs font-bold ${levelColor}">${q.level}</span>
+                        </div>
+                        <p class="text-xl font-medium text-gray-800 mb-6">${q.text}</p>
+                        
+                        <div class="space-y-3 mb-6">
+                            ${q.options.map((opt, optIndex) => `
+                                <label id="label-${index}-${optIndex}" class="option-label flex items-center p-3 border rounded-lg cursor-pointer hover:bg-gray-50">
+                                    <input type="radio" name="question-${index}" value="${optIndex}" class="w-5 h-5 text-blue-600 mr-3" onchange="selectAnswer(${index}, ${optIndex})">
+                                    <span class="text-lg">${opt}</span>
+                                </label>
+                            `).join('')}
+                        </div>
+
+                        <div class="border-t pt-4">
+                            <button type="button" onclick="toggleExplanation(${index})" class="text-sm font-semibold text-gray-500 hover:text-blue-600 flex items-center gap-1">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                  <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                                </svg>
+                                Magyarázat ${submitted ? 'mutatása/elrejtése' : '(Kérjük, előbb küldd be a tesztet)'}
+                            </button>
+                            <div id="explanation-${index}" class="hidden mt-3 p-4 bg-gray-50 border-l-4 border-blue-500 text-sm text-gray-700 rounded-r-lg">
+                                <strong>${q.tense}:</strong> ${q.explanation}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += questionHTML;
+            });
+        }
+
+        function selectAnswer(qIndex, optIndex) {
+            if (submitted) return; // Ne lehessen módosítani beküldés után
+            userAnswers[qIndex] = optIndex;
+        }
+
+        function toggleExplanation(index) {
+            if (!submitted) {
+                alert('A magyarázatok csak a teszt beküldése után válnak elérhetővé!');
+                return;
+            }
+            const expDiv = document.getElementById(`explanation-${index}`);
+            expDiv.classList.toggle('hidden');
+        }
+
+        function submitQuiz() {
+            if (submitted) return;
+
+            // Check for unanswered questions
+            const unanswered = userAnswers.filter(a => a === null).length;
+            if (unanswered > 0) {
+                if (!confirm(`Még ${unanswered} kérdésre nem válaszoltál. Biztosan be akarod küldeni így is? A hiányzó válaszok helytelennek minősülnek.`)) {
+                    return;
+                }
+            }
+
+            submitted = true;
+            document.getElementById('submit-btn').style.display = 'none';
+            
+            let correctCount = 0;
+            const levelStats = { A2: { total: 0, correct: 0 }, B1: { total: 0, correct: 0 }, B2: { total: 0, correct: 0 } };
+            const tenseStats = {};
+
+            // Initialize tenseStats
+            questionsData.forEach(q => {
+                if (!tenseStats[q.tense]) tenseStats[q.tense] = { total: 0, correct: 0 };
+            });
+
+            // Evaluation loop
+            questionsData.forEach((q, index) => {
+                const selected = userAnswers[index];
+                const isCorrect = selected === q.correctIndex;
+
+                levelStats[q.level].total++;
+                tenseStats[q.tense].total++;
+
+                const card = document.getElementById(`question-card-${index}`);
+                
+                // Disable all radios
+                const radios = document.getElementsByName(`question-${index}`);
+                radios.forEach(r => r.disabled = true);
+
+                if (isCorrect) {
+                    correctCount++;
+                    levelStats[q.level].correct++;
+                    tenseStats[q.tense].correct++;
+                    document.getElementById(`label-${index}-${selected}`).classList.add('correct-bg');
+                } else {
+                    // Highlight selected wrong
+                    if (selected !== null) {
+                        document.getElementById(`label-${index}-${selected}`).classList.add('incorrect-bg');
+                    } else {
+                        card.classList.add('border-orange-300', 'bg-orange-50');
+                    }
+                    // Highlight the correct one anyway
+                    document.getElementById(`label-${index}-${q.correctIndex}`).classList.add('correct-bg');
+                }
+            });
+
+            showResults(correctCount, levelStats, tenseStats);
+        }
+
+        function showResults(correctCount, levelStats, tenseStats) {
+            const resultsSection = document.getElementById('results-section');
+            resultsSection.classList.remove('hidden');
+            
+            // Total Score
+            const totalPercent = Math.round((correctCount / questionsData.length) * 100);
+            document.getElementById('total-score-text').innerText = totalPercent;
+            document.getElementById('total-score-details').innerText = `${correctCount} helyes válasz a 50-ből`;
+            
+            // Animate circle
+            const circle = document.getElementById('total-progress');
+            const offset = 440 - (440 * totalPercent) / 100;
+            setTimeout(() => { circle.style.strokeDashoffset = offset; }, 100);
+
+            // Level Stats
+            ['A2', 'B1', 'B2'].forEach(level => {
+                const stat = levelStats[level];
+                const percent = Math.round((stat.correct / stat.total) * 100);
+                document.getElementById(`${level.toLowerCase()}-bar`).style.width = `${percent}%`;
+                document.getElementById(`${level.toLowerCase()}-text`).innerText = `${percent}% (${stat.correct}/${stat.total})`;
+            });
+
+            // Tense Stats & Suggestions
+            const tenseContainer = document.getElementById('tense-stats');
+            tenseContainer.innerHTML = '';
+
+            const tenseHungarianNames = {
+                'Present Simple': 'Jelen egyszerű', 'Present Continuous': 'Jelen folyamatos',
+                'Past Simple': 'Múlt egyszerű', 'Past Continuous': 'Múlt folyamatos',
+                'Future Simple': 'Jövő egyszerű (Will)', 'Future Continuous': 'Jövő folyamatos',
+                'Present Perfect': 'Befejezett jelen', 'Present Perfect Continuous': 'Folyamatos befejezett jelen',
+                'Past Perfect': 'Befejezett múlt', 'Past Perfect Continuous': 'Folyamatos befejezett múlt',
+                'Future Perfect': 'Befejezett jövő', 'Future Perfect Continuous': 'Folyamatos befejezett jövő'
+            };
+
+            for (const [tense, stat] of Object.entries(tenseStats)) {
+                const percent = Math.round((stat.correct / stat.total) * 100);
+                let badgeClass = 'bg-green-100 text-green-800';
+                let suggestion = '';
+
+                if (percent < 50) {
+                    badgeClass = 'bg-red-100 text-red-800';
+                    suggestion = 'Gyakorlás erősen ajánlott!';
+                } else if (percent < 80) {
+                    badgeClass = 'bg-yellow-100 text-yellow-800';
+                    suggestion = 'Átnézés javasolt.';
+                } else {
+                    suggestion = 'Kiváló!';
+                }
+
+                tenseContainer.innerHTML += `
+                    <div class="border rounded-lg p-3 flex flex-col justify-between">
+                        <div class="flex justify-between items-start mb-2">
+                            <div>
+                                <span class="font-bold text-gray-800">${tense}</span>
+                                <div class="text-xs text-gray-500">${tenseHungarianNames[tense]}</div>
+                            </div>
+                            <span class="px-2 py-1 rounded text-xs font-bold ${badgeClass}">${percent}%</span>
+                        </div>
+                        <div class="text-sm font-medium ${percent < 50 ? 'text-red-600' : (percent < 80 ? 'text-yellow-600' : 'text-green-600')}">
+                            ${suggestion} (${stat.correct}/${stat.total})
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Scroll to results
+            resultsSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Init
+        renderQuiz();
+    </script>
+</body>
+</html>
